@@ -1,0 +1,4 @@
+Ticker,Valid observations,Missing values,Non-positive prices,Infinite values,First valid date,Last valid date
+SPY,2258,0,0,0,2018-01-02,2026-12-24
+IEF,2258,0,0,0,2018-01-02,2026-12-24
+GLD,2258,0,0,0,2018-01-02,2026-12-24

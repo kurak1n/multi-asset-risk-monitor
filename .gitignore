@@ -1,0 +1,20 @@
+# Virtual environments
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local system files
+.DS_Store
+Thumbs.db
+
+# Generated market data
+data/
+outputs/risk_monitor.db
+outputs/daily_risk_95.csv
+outputs/daily_risk_99.csv
