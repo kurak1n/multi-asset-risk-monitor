@@ -1,232 +1,133 @@
-\# Multi-Asset Portfolio Risk Monitoring \& Model Validation
+# Multi-Asset Portfolio Risk Monitoring & Model Validation
 
+A student quantitative finance project investigating
+market risk, model performance and stress exposure
+for a hypothetical $1 million multi-asset portfolio.
 
-
-An independent quantitative risk management project
-
-evaluating market risk, model performance and stress
-
-exposure for a hypothetical $1 million portfolio.
-
-
-
-\## Portfolio
-
-
+## Portfolio
 
 | Asset class | Instrument | Weight |
-
 |---|---|---:|
-
 | US equities | SPY | 50% |
-
 | US Treasury bonds | IEF | 30% |
-
 | Gold | GLD | 20% |
-
-
 
 Data period: January 2018 – December 2026.
 
-Reported results are based on data through 24 December 2026.
+## Risk Report
 
+[View the full PDF risk report](outputs/risk_report.pdf)
 
+![Portfolio Risk Overview](figures/risk_overview.png)
 
-\## Risk Report
+![Model Validation](figures/model_validation.png)
 
+![Model Robustness](figures/model_robustness.png)
 
+## Methodology
 
-\[View the full PDF risk report](outputs/risk\_report.pdf)
+- Historical and parametric VaR and Expected Shortfall
+- 95% and 99% confidence levels
+- Rolling estimation windows of 125, 250 and 500 days
+- Out-of-sample backtesting
+- Exact binomial coverage tests
+- Christoffersen independence test
+- Quantile loss scoring
+- Portfolio variance decomposition
+- Market period analysis
+- Historical and hypothetical stress testing
+- SQLite-based risk monitoring
 
+## Key Results
 
+The baseline analysis evaluates 8,028 one-day-ahead
+VaR/ES forecast pairs across 2,007 out-of-sample dates.
 
-!\[Portfolio Risk Overview](figures/risk\_overview.png)
-
-
-
-!\[Model Validation](figures/model\_validation.png)
-
-
-
-\## Methodology
-
-
-
-\- Historical and parametric Value at Risk (VaR)
-
-\- Expected Shortfall (ES)
-
-\- 95% and 99% confidence levels
-
-\- Rolling 250-day estimation window
-
-\- Out-of-sample backtesting
-
-\- Exact binomial coverage tests
-
-\- Quantile loss scoring
-
-\- Portfolio variance decomposition
-
-\- Historical and hypothetical stress testing
-
-\- SQLite-based risk analytics
-
-
-
-\## Key Results
-
-
-
-The analysis evaluates 8,028 one-day-ahead risk
-
-forecasts across 2,007 out-of-sample trading dates.
-
-
+The window sensitivity analysis compares 12 model
+configurations across 1,757 common trading dates.
 
 | Model | Confidence | Expected exceptions | Observed |
-
 |---|---:|---:|---:|
-
 | Historical | 95% | 100.35 | 108 |
-
 | Parametric | 95% | 100.35 | 103 |
-
 | Historical | 99% | 20.07 | 29 |
-
 | Parametric | 99% | 20.07 | 49 |
 
+### Main Findings
 
+- US equities contribute approximately 80% of
+  portfolio variance despite a 50% capital allocation.
+- The normal VaR model exhibits substantial
+  undercoverage at the 99% confidence level.
+- Both baseline 99% models reject the independence
+  hypothesis at the 5% significance level.
+- Window length affects exception frequency and
+  quantile loss differently.
+- Model performance deteriorates during selected
+  periods of market stress.
 
-Key findings:
+## SQL Integration
 
+A relational SQLite database stores realised portfolio
+losses and model forecasts.
 
+Six SQL queries support model comparison, annual
+and rolling exception monitoring, extreme-loss
+analysis, model disagreement and exception transitions.
 
-\- US equities account for approximately 80% of
+SQL window functions and Python cross-validation
+are used to verify the analytical results.
 
-&#x20; portfolio variance despite a 50% capital allocation.
+[View SQL queries](sql/risk_queries.sql)
 
-\- The normal VaR model underestimates extreme losses
-
-&#x20; at the 99% confidence level.
-
-\- Historical VaR achieves better tail-risk coverage
-
-&#x20; and a lower quantile loss at 99%.
-
-\- Five stress scenarios illustrate vulnerabilities
-
-&#x20; to equity, interest-rate and joint market shocks.
-
-
-
-\## SQL Integration
-
-
-
-A relational SQLite risk database stores daily
-
-portfolio losses and model forecasts.
-
-
-
-SQL queries support model comparison, annual
-
-exception analysis, extreme-loss identification
-
-and model disagreement analysis.
-
-
-
-SQL and Python backtesting results are cross-validated.
-
-
-
-\## Technology
-
-
+## Technology
 
 Python, pandas, NumPy, SciPy, Matplotlib, yfinance,
-
 SQLite, SQL, Jupyter Notebook.
 
-
-
-\## Reproducing the Analysis
-
-
+## Reproducing the Analysis
 
 Python version used: 3.14.3.
 
-
-
-Install the dependencies:
-
-
-
 ```bash
-
 python -m pip install -r requirements.txt
-
 python -m pip install notebook
-
-```
-
-
-
-Launch Jupyter:
-
-
-
-```bash
-
 python -m notebook
-
 ```
 
+Open `risk_analysis.ipynb` and run all cells.
 
+Market data is retrieved through yfinance. Internet
+access is required.
 
-Open `risk\_analysis.ipynb` and run all cells.
+All figures, aggregate CSV files, the SQLite database
+and the three-page PDF risk report are generated
+automatically.
 
+Historical results may vary slightly following
+data provider revisions.
 
-
-Market data is retrieved through yfinance. The database,
-
-CSV outputs, visualisations and PDF risk report are
-
-generated automatically. Internet access is required
-
-for the initial data retrieval.
-
-
-
-Historical results may vary slightly if the data
-
-provider revises adjusted prices.
-
-
-
-\## Limitations
-
-
+## Limitations
 
 The portfolio is hypothetical and assumes constant
+weights and no transaction costs.
 
-weights, daily rebalancing and no transaction costs.
+The analysis is limited by the number of extreme
+tail observations, assumptions underlying the
+coverage tests and the asymptotic approximation
+of the independence test.
 
+Expected Shortfall diagnostics are descriptive.
 
+## References
 
-The models use a fixed estimation window and limited
+Christoffersen, P. F. (1998). Evaluating Interval
+Forecasts. International Economic Review, 39(4),
+841–862.
 
-extreme-tail observations. The coverage test assumes
+[Original paper](https://users.ssc.wisc.edu/~behansen/718/Christoffersen1998.pdf)
 
-independent exceptions, and the Expected Shortfall
+## Development Note
 
-diagnostics do not constitute formal ES validation.
-
-
-
-This project is intended for educational and portfolio
-
-demonstration purposes.
-
+This is an educational portfolio project developed
+with AI assistance for implementation and documentation.
