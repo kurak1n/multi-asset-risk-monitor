@@ -65,7 +65,7 @@ WHERE
     AND model = 'normal'
     AND confidence = 99
 
-ORDER BY exceedance_pct DESC
+ORDER BY (realised_loss - var) DESC, date
 
 LIMIT 10;
 
@@ -95,4 +95,59 @@ WHERE
     AND n.is_exception = 1
     AND h.is_exception = 0
 
-ORDER BY n.realised_loss DESC;
+ORDER BY n.realised_loss DESC, n.date;
+
+-- Query 5: Rolling Exception Monitoring
+WITH rolling AS (
+
+    SELECT
+        date,
+        model,
+        confidence,
+
+        COUNT(*) OVER risk_window AS observations,
+
+        SUM(is_exception) OVER risk_window AS exceptions
+
+    FROM risk_backtest
+
+    WINDOW risk_window AS (
+        PARTITION BY model, confidence
+        ORDER BY date
+        ROWS BETWEEN 249 PRECEDING AND CURRENT ROW
+    )
+
+)
+
+SELECT
+    date,
+    model,
+    confidence,
+    observations,
+    exceptions,
+
+    1.0 * exceptions / observations AS exception_rate
+
+FROM rolling
+
+WHERE observations = 250
+
+ORDER BY model, confidence, date;
+
+-- Query 6: Exception Transition Analysis
+WITH transitions AS (
+    SELECT model, confidence, is_exception,
+           LAG(is_exception) OVER (
+               PARTITION BY model, confidence ORDER BY date
+           ) AS previous_hit
+    FROM risk_backtest
+)
+SELECT model, confidence,
+       SUM(CASE WHEN previous_hit = 0 AND is_exception = 0 THEN 1 ELSE 0 END) AS n00,
+       SUM(CASE WHEN previous_hit = 0 AND is_exception = 1 THEN 1 ELSE 0 END) AS n01,
+       SUM(CASE WHEN previous_hit = 1 AND is_exception = 0 THEN 1 ELSE 0 END) AS n10,
+       SUM(CASE WHEN previous_hit = 1 AND is_exception = 1 THEN 1 ELSE 0 END) AS n11
+FROM transitions
+WHERE previous_hit IS NOT NULL
+GROUP BY model, confidence
+ORDER BY confidence, model;

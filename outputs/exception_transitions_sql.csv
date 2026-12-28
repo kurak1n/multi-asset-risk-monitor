@@ -1,0 +1,5 @@
+model,confidence,n00,n01,n10,n11
+historical,95,1799,99,99,9
+normal,95,1808,95,95,8
+historical,99,1951,26,26,3
+normal,99,1912,45,45,4
